@@ -24,6 +24,10 @@ Routes operate on a project directory:
 * ``task://host/ticket/command/ready``      -- mark a ticket ready
 * ``task://host/ticket/command/respond``    -- respond and optionally delegate
 * ``planfile://host/dsl/command/run``       -- run planfile DSL
+* ``proc://planfile/sync/status``          -- read-only sync/config/retry/parity diagnostic
+* ``proc://planfile/config/bind-github``   -- grant-gated GitHub repo binding & enqueue_on_done
+* ``proc://planfile/ticket/create-and-verify`` -- grant-gated deduplicated create + verify
+* ``proc://planfile/sync/retry``           -- grant-gated bounded sync retry
 
 The manifest stays prose-only; ``routes``/``uriSchemes`` are derived from the
 declared routes.
@@ -32,11 +36,14 @@ declared routes.
 from __future__ import annotations
 
 import json
+import re
+from pathlib import Path
 from typing import Any
 
 import urirun
 
 from . import _urirun_compat
+from . import heyasa_ops as _hops
 from urirun.host import planfile_adapter as _pa
 
 CONNECTOR_ID = "planfile"
@@ -243,6 +250,369 @@ def run_dsl(project: str = ".", command: str = "") -> dict[str, Any]:
         return urirun.fail("command is required", connector=CONNECTOR_ID)
     result = _imports()["DSLExecutor"](project_root(project)).run(command)
     return {"ok": True, "connector": CONNECTOR_ID, "project": project_root(project), "result": result.to_dict()}
+
+
+_GITHUB_REPO_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+
+
+def _resolve_target_root(project: str, path: str) -> tuple[Path, str]:
+    root_str = project_root(path or project)
+    return Path(root_str), root_str
+
+
+@conn.handler(
+    "proc://planfile/sync/status",
+    isolated=True,
+    meta={
+        "label": "Inspect Planfile GitHub sync status and drift",
+        "effect": "read",
+        "risk_tier": "low",
+        "phase": "diagnose",
+    },
+)
+def sync_status(
+    project: str = ".",
+    path: str = "",
+    repo: str = "",
+    ticket_id: str = "",
+    fleet_root: str = "",
+) -> dict[str, Any]:
+    """Inspect .planfile config, git origin parity, fleet membership, retry state, and mappings."""
+    root, root_str = _resolve_target_root(project, path)
+    config = _hops.read_github_integration_config(root)
+    origin_repo = _hops.resolve_origin_github_repo(root)
+    fleet = _hops.check_fleet_inclusion(root, fleet_root=fleet_root)
+    sync_state = _hops.read_github_sync_state(root)
+    retry_status = _hops.read_retry_status(root, ticket_id=ticket_id)
+
+    configured_repo = config["configured_repo"]
+    enqueue_on_done = bool(config["enqueue_on_done"])
+    sprints_tracked = fleet["sprints_tracked_in_git"]
+
+    origin_matches = bool(
+        configured_repo and origin_repo and configured_repo.lower() == origin_repo.lower()
+    )
+    local_only = not bool(configured_repo)
+
+    ticket_map: dict[str, str] = sync_state["ticket_map"]
+    local_ticket_ids: list[str] = []
+    if (root / ".planfile").is_dir():
+        try:
+            tickets = [ticket_to_dict(t) for t in load_planfile(root_str).list_tickets(sprint="current")]
+            local_ticket_ids = [
+                str(t.get("id") or "")
+                for t in tickets
+                if t.get("id") and str(t.get("status") or "").lower() not in {"done", "canceled", "cancelled", "archived"}
+            ]
+        except Exception:
+            local_ticket_ids = []
+
+    unmapped_local = [tid for tid in local_ticket_ids if tid not in ticket_map]
+    drift_codes: list[str] = []
+    if origin_repo and not configured_repo:
+        drift_codes.append("PLANFILE_GITHUB_REPO_UNBOUND")
+    if origin_repo and configured_repo and not origin_matches:
+        drift_codes.append("PLANFILE_GITHUB_REPO_MISMATCH")
+    if configured_repo and not enqueue_on_done:
+        drift_codes.append("PLANFILE_ENQUEUE_ON_DONE_DISABLED")
+    if sprints_tracked:
+        drift_codes.append("PLANFILE_SPRINTS_TRACKED_IN_GIT")
+    state_repo = sync_state["repository"]
+    if state_repo and (
+        (configured_repo and state_repo.lower() != configured_repo.lower())
+        or (origin_repo and state_repo.lower() != origin_repo.lower())
+    ):
+        drift_codes.append("PLANFILE_SYNC_STATE_REPO_MISMATCH")
+    if configured_repo and unmapped_local:
+        drift_codes.append("PLANFILE_SYNC_UNMAPPED_TICKETS")
+    if retry_status["pending_count"] > 0:
+        drift_codes.append("PLANFILE_SYNC_RETRY_PENDING")
+    clean_repo_arg = (repo or "").strip()
+    if clean_repo_arg and (
+        (origin_repo and clean_repo_arg.lower() != origin_repo.lower())
+        or (configured_repo and clean_repo_arg.lower() != configured_repo.lower())
+    ):
+        drift_codes.append("PLANFILE_REPO_ARG_MISMATCH")
+
+    mapping_parity: dict[str, Any] = {
+        "local_open_count": len(local_ticket_ids),
+        "mapped_total_count": len(ticket_map),
+        "unmapped_local_tickets": unmapped_local,
+    }
+    if ticket_id:
+        remote_id = ticket_map.get(ticket_id, "")
+        mapping_parity["ticket_id"] = ticket_id
+        mapping_parity["github_issue_id"] = remote_id
+        mapping_parity["mapped"] = bool(remote_id)
+
+    return {
+        "ok": True,
+        "connector": CONNECTOR_ID,
+        "project": root_str,
+        "uri": "proc://planfile/sync/status",
+        "effect": "read",
+        "risk_tier": "low",
+        "configured_repo": configured_repo,
+        "origin_repo": origin_repo,
+        "origin_matches": origin_matches,
+        "local_only": local_only,
+        "enqueue_on_done": enqueue_on_done,
+        "config_source": config["config_source"],
+        "fleet": fleet,
+        "sprints_tracked_in_git": sprints_tracked,
+        "sync_state": {
+            "state_present": sync_state["state_present"],
+            "schema": sync_state["schema"],
+            "repository": state_repo,
+            "synced_at": sync_state["synced_at"],
+            "inbound_cursor_at": sync_state["inbound_cursor_at"],
+            "ticket_map": ticket_map,
+        },
+        "mapping_parity": mapping_parity,
+        "retry_status": retry_status,
+        "drift_codes": drift_codes,
+        "validator_authority": _hops.VALIDATOR_AUTHORITY,
+    }
+
+
+@conn.handler(
+    "proc://planfile/config/bind-github",
+    isolated=True,
+    meta={
+        "label": "Bind Planfile GitHub repository and enable enqueue_on_done",
+        "effect": "write",
+        "risk_tier": "medium",
+        "phase": "repair",
+        "requires_grant": True,
+    },
+)
+def bind_github(
+    project: str = ".",
+    path: str = "",
+    repo: str = "",
+    github_repo: str = "",
+    enqueue_on_done: bool = True,
+    principal: str = "",
+    grant_receipt: str = "",
+) -> dict[str, Any]:
+    """Validate grant + origin parity and persist integrations.github config."""
+    grant_info, err = _hops.validate_write_grant(principal, grant_receipt)
+    if err:
+        return urirun.fail(err, connector=CONNECTOR_ID)
+
+    target_repo = (github_repo or repo).strip()
+    if not target_repo or not _GITHUB_REPO_PATTERN.match(target_repo):
+        return urirun.fail("github_repo must be a valid owner/repo slug", connector=CONNECTOR_ID)
+
+    root, root_str = _resolve_target_root(project, path)
+    origin_repo = _hops.resolve_origin_github_repo(root)
+    if not origin_repo:
+        return urirun.fail("git remote origin must reference a github.com repository", connector=CONNECTOR_ID)
+    if origin_repo.lower() != target_repo.lower():
+        return urirun.fail(
+            f"github_repo {target_repo!r} does not match git origin {origin_repo!r}",
+            connector=CONNECTOR_ID,
+        )
+
+    config_path = _hops.write_github_overlay(root, target_repo, bool(enqueue_on_done))
+    return {
+        "ok": True,
+        "connector": CONNECTOR_ID,
+        "project": root_str,
+        "uri": "proc://planfile/config/bind-github",
+        "effect": "write",
+        "risk_tier": "medium",
+        "config_path": config_path,
+        "github_repo": target_repo,
+        "origin_repo": origin_repo,
+        "enqueue_on_done": bool(enqueue_on_done),
+        "grant": grant_info,
+        "validator_authority": _hops.VALIDATOR_AUTHORITY,
+    }
+
+
+@conn.handler(
+    "proc://planfile/ticket/create-and-verify",
+    isolated=True,
+    meta={
+        "label": "Create deduplicated Planfile ticket and verify GitHub sync",
+        "effect": "write",
+        "risk_tier": "medium",
+        "phase": "repair",
+        "requires_grant": True,
+    },
+)
+def create_and_verify_ticket(
+    project: str = ".",
+    path: str = "",
+    repo: str = "",
+    title: str = "",
+    name: str = "",
+    description: str = "",
+    priority: str = "normal",
+    labels: str = "",
+    dedupe_key: str = "",
+    sync_github: bool = True,
+    principal: str = "",
+    grant_receipt: str = "",
+) -> dict[str, Any]:
+    """Create or reuse a deduplicated Planfile ticket and verify its GitHub issue readback."""
+    grant_info, err = _hops.validate_write_grant(principal, grant_receipt)
+    if err:
+        return urirun.fail(err, connector=CONNECTOR_ID)
+
+    ticket_title = (title or name).strip()
+    if not ticket_title:
+        return urirun.fail("title or name is required", connector=CONNECTOR_ID)
+
+    root, root_str = _resolve_target_root(project, path)
+    cfg = _hops.read_github_integration_config(root)
+    configured_repo = cfg["configured_repo"]
+    clean_repo_arg = (repo or "").strip()
+    if clean_repo_arg and configured_repo and clean_repo_arg.lower() != configured_repo.lower():
+        return urirun.fail(
+            f"repo {clean_repo_arg!r} mismatches configured integrations.github.repo {configured_repo!r}",
+            connector=CONNECTOR_ID,
+        )
+
+    pf = load_planfile(root_str)
+    dedupe_marker = (
+        f"<!-- planfile:deduplication-key={dedupe_key.strip()} -->"
+        if (dedupe_key or "").strip()
+        else ""
+    )
+    matched_ticket: dict[str, Any] | None = None
+    for existing in pf.list_tickets(sprint="current"):
+        ed = ticket_to_dict(existing)
+        if str(ed.get("status") or "").lower() in {"done", "canceled", "cancelled", "archived"}:
+            continue
+        edesc = str(ed.get("description") or "")
+        ename = str(ed.get("name") or "").strip().lower()
+        if (dedupe_marker and dedupe_marker in edesc) or ename == ticket_title.lower():
+            matched_ticket = ed
+            break
+
+    deduplicated = matched_ticket is not None
+    if matched_ticket is None:
+        full_description = description or ""
+        if dedupe_marker and dedupe_marker not in full_description:
+            full_description = f"{dedupe_marker}\n{full_description}".strip()
+        created = pf.create_ticket(
+            **build_ticket_payload(
+                {
+                    "name": ticket_title,
+                    "description": full_description,
+                    "priority": priority,
+                    "labels": labels,
+                }
+            )
+        )
+        matched_ticket = ticket_to_dict(created)
+
+    ticket_id = str(matched_ticket.get("id") or "")
+    sync_state = _hops.read_github_sync_state(root)
+    github_issue_id = sync_state["ticket_map"].get(ticket_id, "")
+    sync_output = ""
+    if not github_issue_id and sync_github and configured_repo:
+        _, sync_output, _ = _hops.run_planfile_cli(
+            ["sync", "github", "--direction", "to", root_str], timeout=30
+        )
+        sync_state = _hops.read_github_sync_state(root)
+        github_issue_id = sync_state["ticket_map"].get(ticket_id, "")
+
+    verified = bool(github_issue_id)
+    target_repo = configured_repo or sync_state["repository"]
+    github_issue_url = (
+        f"https://github.com/{target_repo}/issues/{github_issue_id}"
+        if (verified and target_repo)
+        else ""
+    )
+    return {
+        "ok": True,
+        "connector": CONNECTOR_ID,
+        "project": root_str,
+        "uri": "proc://planfile/ticket/create-and-verify",
+        "effect": "write",
+        "risk_tier": "medium",
+        "ticket": matched_ticket,
+        "deduplicated": deduplicated,
+        "configured_repo": configured_repo,
+        "github_issue_id": github_issue_id,
+        "github_issue_url": github_issue_url,
+        "verified": verified,
+        "sync_output": _hops.redact_sensitive_text(sync_output),
+        "grant": grant_info,
+        "validator_authority": _hops.VALIDATOR_AUTHORITY,
+    }
+
+
+@conn.handler(
+    "proc://planfile/sync/retry",
+    isolated=True,
+    meta={
+        "label": "Run bounded Planfile GitHub sync retry",
+        "effect": "write",
+        "risk_tier": "medium",
+        "phase": "repair",
+        "requires_grant": True,
+    },
+)
+def sync_retry(
+    project: str = ".",
+    path: str = "",
+    repo: str = "",
+    ticket_id: str = "",
+    direction: str = "to",
+    max_tickets: int = 2,
+    dry_run: bool = False,
+    principal: str = "",
+    grant_receipt: str = "",
+) -> dict[str, Any]:
+    """Execute bounded retry (--max-tickets clamped 1..2) and return redacted status."""
+    grant_info, err = _hops.validate_write_grant(principal, grant_receipt)
+    if err:
+        return urirun.fail(err, connector=CONNECTOR_ID)
+
+    clean_direction = (direction or "to").strip().lower()
+    if clean_direction not in {"to", "both"}:
+        return urirun.fail("direction must be 'to' or 'both'", connector=CONNECTOR_ID)
+
+    root, root_str = _resolve_target_root(project, path)
+    cfg = _hops.read_github_integration_config(root)
+    configured_repo = cfg["configured_repo"]
+    clean_repo_arg = (repo or "").strip()
+    if clean_repo_arg and configured_repo and clean_repo_arg.lower() != configured_repo.lower():
+        return urirun.fail(
+            f"repo {clean_repo_arg!r} mismatches configured integrations.github.repo {configured_repo!r}",
+            connector=CONNECTOR_ID,
+        )
+
+    bounded_max = max(1, min(2, int(max_tickets)))
+    cli_args = ["sync", "retry", "--max-tickets", str(bounded_max), "--cycles", "1"]
+    if dry_run:
+        cli_args.append("--dry-run")
+    cli_args.append(root_str)
+
+    exit_code, output, skipped_remote = _hops.run_planfile_cli(cli_args, timeout=60)
+    retry_status = _hops.read_retry_status(root, ticket_id=ticket_id)
+    return {
+        "ok": True,
+        "connector": CONNECTOR_ID,
+        "project": root_str,
+        "uri": "proc://planfile/sync/retry",
+        "effect": "write",
+        "risk_tier": "medium",
+        "configured_repo": configured_repo,
+        "direction": clean_direction,
+        "max_tickets": bounded_max,
+        "dry_run": bool(dry_run),
+        "skipped_remote": skipped_remote,
+        "exit_code": exit_code,
+        "output": output,
+        "retry_status": retry_status,
+        "grant": grant_info,
+        "validator_authority": _hops.VALIDATOR_AUTHORITY,
+    }
 
 
 # --- authoring surface: bindings / manifest / CLI --------------------------

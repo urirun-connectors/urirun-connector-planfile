@@ -5,7 +5,9 @@ from __future__ import annotations
 
 from .core import (
     CONNECTOR_ID,
+    bind_github,
     connector_manifest,
+    create_and_verify_ticket,
     create_ticket,
     list_tickets,
     main,
@@ -13,13 +15,17 @@ from .core import (
     respond,
     run_dsl,
     show_ticket,
+    sync_retry,
+    sync_status,
     update_status,
     urirun_bindings,
 )
 
 __all__ = [
     "CONNECTOR_ID",
+    "bind_github",
     "connector_manifest",
+    "create_and_verify_ticket",
     "create_ticket",
     "list_tickets",
     "main",
@@ -27,6 +33,8 @@ __all__ = [
     "respond",
     "run_dsl",
     "show_ticket",
+    "sync_retry",
+    "sync_status",
     "update_status",
     "urirun_bindings",
 ]

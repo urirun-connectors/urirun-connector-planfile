@@ -7,6 +7,8 @@ each live envelope conforms to its contract (code↔contract by execution, the s
 """
 from __future__ import annotations
 
+import subprocess
+
 import urirun_connector_planfile.core as core
 from urirun_connector_planfile.contracts import CONTRACTS
 from urirun_connectors_toolkit.contract_gate import conform, envelope_violation
@@ -54,3 +56,51 @@ def test_live_lifecycle_conforms_to_contract(tmp_path):
     conforms("task://host/ticket/command/block", core.block(project=proj, ticket_id=t2, note="waiting"))
     conforms("task://host/ticket/command/ready", core.ready(project=proj, ticket_id=t2))
     conforms("task://host/ticket/command/fail", core.fail(project=proj, ticket_id=t2, error="boom"))
+
+
+def test_live_proc_routes_conform_to_contract(tmp_path, monkeypatch):
+    """Run all 4 proc://planfile/* routes hermetically and verify contract conformance."""
+    monkeypatch.setenv("PLANFILE_DISABLE_REMOTE_SYNC", "1")
+    subprocess.run(["git", "-C", str(tmp_path), "init", "-q"], check=True)
+    subprocess.run(
+        ["git", "-C", str(tmp_path), "remote", "add", "origin", "https://github.com/heyasa/demo-repo.git"],
+        check=True,
+    )
+    proj = str(tmp_path)
+    auth_principal = "pa:operator@heyasa.com"
+    receipt = "tmrcpt1.contract_test_receipt_01"
+
+    def conforms(uri, env):
+        bad = envelope_violation(CONTRACTS[uri], env)
+        assert bad is None, f"{uri}: live output violates contract: {bad}\nenvelope={env}"
+
+    conforms("proc://planfile/sync/status", core.sync_status(project=proj))
+    conforms(
+        "proc://planfile/config/bind-github",
+        core.bind_github(
+            project=proj,
+            github_repo="heyasa/demo-repo",
+            enqueue_on_done=True,
+            principal=auth_principal,
+            grant_receipt=receipt,
+        ),
+    )
+    conforms(
+        "proc://planfile/ticket/create-and-verify",
+        core.create_and_verify_ticket(
+            project=proj,
+            title="Contract verify ticket",
+            dedupe_key="contract-key-1",
+            principal=auth_principal,
+            grant_receipt=receipt,
+        ),
+    )
+    conforms(
+        "proc://planfile/sync/retry",
+        core.sync_retry(
+            project=proj,
+            dry_run=True,
+            principal=auth_principal,
+            grant_receipt=receipt,
+        ),
+    )

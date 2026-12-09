@@ -3,12 +3,13 @@
   "name": "Planfile",
   "status": "available",
   "category": "Tasks",
-  "summary": "Manage planfile tickets and run planfile DSL through task:// and planfile:// URI commands.",
-  "description": "Planfile exposes a project's planfile backlog as URI commands: list/next/show tickets, create tickets, transition ticket status (start/complete/fail/block/ready), and run planfile DSL. Routes operate on a project directory and execute out-of-process through the compiled registry.",
+  "summary": "Manage planfile tickets, run planfile DSL, and execute Heyasa sync diagnostics/repairs through task://, planfile://, and proc:// URI commands.",
+  "description": "Planfile exposes a project's planfile backlog as URI commands: list/next/show tickets, create tickets, transition ticket status (start/complete/fail/block/ready), run planfile DSL, and expose Heyasa diagnostic (read) and grant-gated repair (write) proc://planfile/* operations. Routes operate on a project directory and execute out-of-process through the compiled registry.",
   "useCases": [
     "List or pick the next runnable ticket from a planfile sprint.",
     "Create and transition planfile tickets from NL-to-URI workflows.",
-    "Run planfile DSL commands against a project directory."
+    "Run planfile DSL commands against a project directory.",
+    "Diagnose and repair Planfile-GitHub sync state via proc://planfile/* routes."
   ],
   "requires": [
     "planfile project directory"
@@ -38,6 +39,10 @@
   "a2a": true,
   "routes": [
     "planfile://host/dsl/command/run",
+    "proc://planfile/config/bind-github",
+    "proc://planfile/sync/retry",
+    "proc://planfile/sync/status",
+    "proc://planfile/ticket/create-and-verify",
     "task://host/doctor/query/report",
     "task://host/ticket/command/archive",
     "task://host/ticket/command/block",
@@ -55,6 +60,7 @@
   ],
   "uriSchemes": [
     "planfile",
+    "proc",
     "task"
   ],
   "adapterKinds": [

@@ -32,9 +32,14 @@ ROUTE_RESPOND = "task://host/ticket/command/respond"
 ROUTE_ARCHIVE = "task://host/ticket/command/archive"
 ROUTE_DOCTOR = "task://host/doctor/query/report"
 ROUTE_DSL = "planfile://host/dsl/command/run"
+ROUTE_PROC_SYNC_STATUS = "proc://planfile/sync/status"
+ROUTE_PROC_BIND_GITHUB = "proc://planfile/config/bind-github"
+ROUTE_PROC_CREATE_VERIFY = "proc://planfile/ticket/create-and-verify"
+ROUTE_PROC_SYNC_RETRY = "proc://planfile/sync/retry"
 ALL_ROUTES = {
     ROUTE_LIST, ROUTE_NEXT, ROUTE_SHOW, ROUTE_URLS, ROUTE_HISTORY_LINKS, ROUTE_CREATE, ROUTE_START,
     ROUTE_COMPLETE, ROUTE_FAIL, ROUTE_BLOCK, ROUTE_READY, ROUTE_RESPOND, ROUTE_ARCHIVE, ROUTE_DOCTOR, ROUTE_DSL,
+    ROUTE_PROC_SYNC_STATUS, ROUTE_PROC_BIND_GITHUB, ROUTE_PROC_CREATE_VERIFY, ROUTE_PROC_SYNC_RETRY,
 }
 
 MODULE = "urirun_connector_planfile.core"
@@ -82,6 +87,10 @@ def test_bindings_are_isolated_handlers() -> None:
         (ROUTE_ARCHIVE, "archive"),
         (ROUTE_DOCTOR, "doctor"),
         (ROUTE_DSL, "run_dsl"),
+        (ROUTE_PROC_SYNC_STATUS, "sync_status"),
+        (ROUTE_PROC_BIND_GITHUB, "bind_github"),
+        (ROUTE_PROC_CREATE_VERIFY, "create_and_verify_ticket"),
+        (ROUTE_PROC_SYNC_RETRY, "sync_retry"),
     ):
         # registry-portable handler: runs out-of-process via urirun.exec
         assert b[route]["adapter"] == "local-function-subprocess"
@@ -124,7 +133,7 @@ def test_manifest_prose_plus_derived_routes() -> None:
     m = connector_manifest()
     assert m["id"] == "planfile"
     assert set(m["routes"]) == ALL_ROUTES
-    assert set(m["uriSchemes"]) == {"task", "planfile"}
+    assert set(m["uriSchemes"]) == {"task", "planfile", "proc"}
     assert m["summary"]  # prose preserved
     assert m["install"]["mode"] == "urirun-extra"
     json.dumps(m)
