@@ -1,0 +1,21 @@
+# wellmanifest.registry/toon@1 projection=PLANFILE_ROUTES_V1 schema=wellmanifest.registry/connectors/v1
+entries[19]{id,uri,source_kind,effects}:
+  planfile://host/dsl/command/run,planfile://host/dsl/command/run,connector,write
+  proc://planfile/config/bind-github,proc://planfile/config/bind-github,connector,read
+  proc://planfile/sync/retry,proc://planfile/sync/retry,connector,read
+  proc://planfile/sync/status,proc://planfile/sync/status,connector,read
+  proc://planfile/ticket/create-and-verify,proc://planfile/ticket/create-and-verify,connector,read
+  task://host/doctor/query/report,task://host/doctor/query/report,connector,read
+  task://host/ticket/command/archive,task://host/ticket/command/archive,connector,write
+  task://host/ticket/command/block,task://host/ticket/command/block,connector,write
+  task://host/ticket/command/complete,task://host/ticket/command/complete,connector,write
+  task://host/ticket/command/create,task://host/ticket/command/create,connector,write
+  task://host/ticket/command/fail,task://host/ticket/command/fail,connector,write
+  task://host/ticket/command/ready,task://host/ticket/command/ready,connector,write
+  task://host/ticket/command/respond,task://host/ticket/command/respond,connector,write
+  task://host/ticket/command/start,task://host/ticket/command/start,connector,write
+  task://host/ticket/query/history-links,task://host/ticket/query/history-links,connector,read
+  task://host/ticket/query/next,task://host/ticket/query/next,connector,read
+  task://host/ticket/query/show,task://host/ticket/query/show,connector,read
+  task://host/ticket/query/urls,task://host/ticket/query/urls,connector,read
+  task://host/tickets/query/list,task://host/tickets/query/list,connector,read

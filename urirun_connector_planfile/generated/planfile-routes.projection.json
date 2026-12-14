@@ -1,0 +1,242 @@
+{
+  "authority": "catalog_only_no_execution_grant",
+  "entries": [
+    {
+      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "effects": [
+        "write"
+      ],
+      "id": "planfile://host/dsl/command/run",
+      "scheme": "planfile",
+      "source_id": "PLANFILE_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_planfile/connector.manifest.json",
+      "uri": "planfile://host/dsl/command/run"
+    },
+    {
+      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "effects": [
+        "read"
+      ],
+      "id": "proc://planfile/config/bind-github",
+      "scheme": "proc",
+      "source_id": "PLANFILE_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_planfile/connector.manifest.json",
+      "uri": "proc://planfile/config/bind-github"
+    },
+    {
+      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "effects": [
+        "read"
+      ],
+      "id": "proc://planfile/sync/retry",
+      "scheme": "proc",
+      "source_id": "PLANFILE_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_planfile/connector.manifest.json",
+      "uri": "proc://planfile/sync/retry"
+    },
+    {
+      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "effects": [
+        "read"
+      ],
+      "id": "proc://planfile/sync/status",
+      "scheme": "proc",
+      "source_id": "PLANFILE_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_planfile/connector.manifest.json",
+      "uri": "proc://planfile/sync/status"
+    },
+    {
+      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "effects": [
+        "read"
+      ],
+      "id": "proc://planfile/ticket/create-and-verify",
+      "scheme": "proc",
+      "source_id": "PLANFILE_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_planfile/connector.manifest.json",
+      "uri": "proc://planfile/ticket/create-and-verify"
+    },
+    {
+      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "effects": [
+        "read"
+      ],
+      "id": "task://host/doctor/query/report",
+      "scheme": "task",
+      "source_id": "PLANFILE_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_planfile/connector.manifest.json",
+      "uri": "task://host/doctor/query/report"
+    },
+    {
+      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "effects": [
+        "write"
+      ],
+      "id": "task://host/ticket/command/archive",
+      "scheme": "task",
+      "source_id": "PLANFILE_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_planfile/connector.manifest.json",
+      "uri": "task://host/ticket/command/archive"
+    },
+    {
+      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "effects": [
+        "write"
+      ],
+      "id": "task://host/ticket/command/block",
+      "scheme": "task",
+      "source_id": "PLANFILE_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_planfile/connector.manifest.json",
+      "uri": "task://host/ticket/command/block"
+    },
+    {
+      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "effects": [
+        "write"
+      ],
+      "id": "task://host/ticket/command/complete",
+      "scheme": "task",
+      "source_id": "PLANFILE_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_planfile/connector.manifest.json",
+      "uri": "task://host/ticket/command/complete"
+    },
+    {
+      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "effects": [
+        "write"
+      ],
+      "id": "task://host/ticket/command/create",
+      "scheme": "task",
+      "source_id": "PLANFILE_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_planfile/connector.manifest.json",
+      "uri": "task://host/ticket/command/create"
+    },
+    {
+      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "effects": [
+        "write"
+      ],
+      "id": "task://host/ticket/command/fail",
+      "scheme": "task",
+      "source_id": "PLANFILE_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_planfile/connector.manifest.json",
+      "uri": "task://host/ticket/command/fail"
+    },
+    {
+      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "effects": [
+        "write"
+      ],
+      "id": "task://host/ticket/command/ready",
+      "scheme": "task",
+      "source_id": "PLANFILE_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_planfile/connector.manifest.json",
+      "uri": "task://host/ticket/command/ready"
+    },
+    {
+      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "effects": [
+        "write"
+      ],
+      "id": "task://host/ticket/command/respond",
+      "scheme": "task",
+      "source_id": "PLANFILE_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_planfile/connector.manifest.json",
+      "uri": "task://host/ticket/command/respond"
+    },
+    {
+      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "effects": [
+        "write"
+      ],
+      "id": "task://host/ticket/command/start",
+      "scheme": "task",
+      "source_id": "PLANFILE_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_planfile/connector.manifest.json",
+      "uri": "task://host/ticket/command/start"
+    },
+    {
+      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "effects": [
+        "read"
+      ],
+      "id": "task://host/ticket/query/history-links",
+      "scheme": "task",
+      "source_id": "PLANFILE_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_planfile/connector.manifest.json",
+      "uri": "task://host/ticket/query/history-links"
+    },
+    {
+      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "effects": [
+        "read"
+      ],
+      "id": "task://host/ticket/query/next",
+      "scheme": "task",
+      "source_id": "PLANFILE_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_planfile/connector.manifest.json",
+      "uri": "task://host/ticket/query/next"
+    },
+    {
+      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "effects": [
+        "read"
+      ],
+      "id": "task://host/ticket/query/show",
+      "scheme": "task",
+      "source_id": "PLANFILE_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_planfile/connector.manifest.json",
+      "uri": "task://host/ticket/query/show"
+    },
+    {
+      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "effects": [
+        "read"
+      ],
+      "id": "task://host/ticket/query/urls",
+      "scheme": "task",
+      "source_id": "PLANFILE_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_planfile/connector.manifest.json",
+      "uri": "task://host/ticket/query/urls"
+    },
+    {
+      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "effects": [
+        "read"
+      ],
+      "id": "task://host/tickets/query/list",
+      "scheme": "task",
+      "source_id": "PLANFILE_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_planfile/connector.manifest.json",
+      "uri": "task://host/tickets/query/list"
+    }
+  ],
+  "entry_count": 19,
+  "generated_by": "wellmanifest-registry/0.1.0",
+  "grants_execution_authority": false,
+  "projection_id": "PLANFILE_ROUTES_V1",
+  "schema": "wellmanifest.registry/projection/v1",
+  "source_dsl": "urirun_connector_planfile/connector.registry.policy",
+  "spec_sha256": "sha256:25e4b3f82dc0fe1c1c441833f265eb420bba09d91949902bf5551d84aa432ec4",
+  "target_schema": "wellmanifest.registry/connectors/v1",
+  "ttl": null
+}
