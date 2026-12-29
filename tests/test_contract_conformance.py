@@ -7,7 +7,9 @@ each live envelope conforms to its contract (code↔contract by execution, the s
 """
 from __future__ import annotations
 
+import importlib.util
 import subprocess
+import sys
 
 import urirun_connector_planfile.core as core
 from urirun_connector_planfile.contracts import CONTRACTS
@@ -104,21 +106,43 @@ def test_live_proc_routes_conform_to_contract(tmp_path, monkeypatch):
             grant_receipt=receipt,
         ),
     )
-    conforms(
-        "proc://planfile/proposal/read-bindings",
-        core.proposal_bindings(
+    try:
+        has_proposal_reconcile = (
+            sys.modules.get("planfile.proposal_reconcile") is not None
+            or importlib.util.find_spec("planfile.proposal_reconcile") is not None
+        )
+    except ValueError:
+        has_proposal_reconcile = False
+
+    if has_proposal_reconcile:
+        conforms(
+            "proc://planfile/proposal/read-bindings",
+            core.proposal_bindings(
+                project=proj,
+                scope="scope://github.com/heyasa/demo-repo",
+                incoming_proposals_json="[]",
+                revision="UNKNOWN",
+            ),
+        )
+        conforms(
+            "proc://planfile/proposal/reconcile",
+            core.proposal_reconcile(
+                project=proj,
+                scope="scope://github.com/heyasa/demo-repo",
+                incoming_proposals_json="[]",
+                revision="UNKNOWN",
+            ),
+        )
+    else:
+        assert core.proposal_bindings(
             project=proj,
             scope="scope://github.com/heyasa/demo-repo",
             incoming_proposals_json="[]",
             revision="UNKNOWN",
-        ),
-    )
-    conforms(
-        "proc://planfile/proposal/reconcile",
-        core.proposal_reconcile(
+        )["ok"] is False
+        assert core.proposal_reconcile(
             project=proj,
             scope="scope://github.com/heyasa/demo-repo",
             incoming_proposals_json="[]",
             revision="UNKNOWN",
-        ),
-    )
+        )["ok"] is False
