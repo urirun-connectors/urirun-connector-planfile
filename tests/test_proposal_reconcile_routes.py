@@ -4,15 +4,28 @@
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
+import pytest
 from planfile.contracts import TicketProposalV1
 from planfile.core.store import PlanfileStore
-from planfile.proposal_reconcile import SNAPSHOT_SCHEMA_V1
 
 from urirun_connector_planfile import core
+
+SNAPSHOT_SCHEMA_V1 = "planfile.reconciliation-snapshot/v1"
+
+
+def _has_proposal_reconcile() -> bool:
+    if "planfile.proposal_reconcile" in sys.modules:
+        return sys.modules["planfile.proposal_reconcile"] is not None
+    try:
+        return importlib.util.find_spec("planfile.proposal_reconcile") is not None
+    except ValueError:
+        return False
 
 
 def _proposal_dict(
@@ -59,7 +72,31 @@ def _tree_digests(root: Path) -> dict[str, str]:
     }
 
 
+def test_proposal_routes_fail_closed_when_module_unavailable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setitem(sys.modules, "planfile.proposal_reconcile", None)
+    res_bindings = core.proposal_bindings(
+        scope="scope://github.com/semcod/demo",
+        incoming_proposals_json="[]",
+        revision="UNKNOWN",
+    )
+    assert res_bindings["ok"] is False
+    assert "planfile.proposal_reconcile" in res_bindings.get("error", "")
+
+    res_reconcile = core.proposal_reconcile(
+        scope="scope://github.com/semcod/demo",
+        incoming_proposals_json="[]",
+        revision="UNKNOWN",
+    )
+    assert res_reconcile["ok"] is False
+    assert "planfile.proposal_reconcile" in res_reconcile.get("error", "")
+
+
 def test_proposal_bindings_present_and_missing_read_only(tmp_path: Path) -> None:
+    if not _has_proposal_reconcile():
+        pytest.skip("planfile.proposal_reconcile not present in installed planfile")
+
     scope = "scope://github.com/semcod/demo"
     repo_dir = tmp_path / "demo"
     repo_dir.mkdir()
@@ -142,6 +179,9 @@ def test_proposal_bindings_present_and_missing_read_only(tmp_path: Path) -> None
 
 
 def test_proposal_reconcile_snapshot_mode_and_error_guards() -> None:
+    if not _has_proposal_reconcile():
+        pytest.skip("planfile.proposal_reconcile not present in installed planfile")
+
     scope = "scope://github.com/semcod/demo"
     row_a = {
         "proposal_id": "semcod/demo/1",

@@ -667,6 +667,11 @@ def proposal_bindings(
             scope=clean_scope,
             revision=resolved_rev,
         )
+    except ImportError as exc:
+        return urirun.fail(
+            f"planfile.proposal_reconcile is unavailable in installed planfile: {exc}",
+            connector=CONNECTOR_ID,
+        )
     except (ValueError, TypeError, OSError) as exc:
         return urirun.fail(str(exc), connector=CONNECTOR_ID)
 
@@ -763,6 +768,11 @@ def proposal_reconcile(
 
         report = compare_snapshots(base_snap, local_snap, incoming_snap)
         delta = incremental_index(base_snap, incoming_snap)
+    except ImportError as exc:
+        return urirun.fail(
+            f"planfile.proposal_reconcile is unavailable in installed planfile: {exc}",
+            connector=CONNECTOR_ID,
+        )
     except (ValueError, TypeError, OSError) as exc:
         return urirun.fail(str(exc), connector=CONNECTOR_ID)
 
