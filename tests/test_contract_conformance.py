@@ -104,3 +104,21 @@ def test_live_proc_routes_conform_to_contract(tmp_path, monkeypatch):
             grant_receipt=receipt,
         ),
     )
+    conforms(
+        "proc://planfile/proposal/read-bindings",
+        core.proposal_bindings(
+            project=proj,
+            scope="scope://github.com/heyasa/demo-repo",
+            incoming_proposals_json="[]",
+            revision="UNKNOWN",
+        ),
+    )
+    conforms(
+        "proc://planfile/proposal/reconcile",
+        core.proposal_reconcile(
+            project=proj,
+            scope="scope://github.com/heyasa/demo-repo",
+            incoming_proposals_json="[]",
+            revision="UNKNOWN",
+        ),
+    )

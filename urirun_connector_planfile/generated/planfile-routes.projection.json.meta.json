@@ -1,9 +1,9 @@
 {
-  "artifactSha256": "sha256:782d98191f35826735780c54292884e4db8b417d61806b080c35e93782a18506",
-  "entryCount": 19,
+  "artifactSha256": "sha256:6756233aff81feac3470ee6c0b30b2ec199329af55826dc13720c523c871c0d6",
+  "entryCount": 21,
   "extraArtifacts": [
     {
-      "artifactSha256": "sha256:95a032caf70e39211bddc76e41e9b4fc512b1658d0fcd34477c5f144b609500c",
+      "artifactSha256": "sha256:652adc14345b455aba47a9b1f9f0872dd13dc3dc0520782181884717065ae38e",
       "format": "toon@1",
       "path": "urirun_connector_planfile/generated/planfile-routes.toon"
     }
@@ -14,7 +14,7 @@
   },
   "projectionId": "PLANFILE_ROUTES_V1",
   "schema": "wellmanifest.registry/sidecar/v1",
-  "semanticSha256": "sha256:ca2ee58ea980aebf17c85ba4657902d75bb44add81badd765badd4111c17e689",
+  "semanticSha256": "sha256:a33e5a724650b933b98eb6ea344caa989524d80cd21159a484dde77a710ede42",
   "source": "urirun_connector_planfile/connector.registry.policy",
   "specSha256": "sha256:25e4b3f82dc0fe1c1c441833f265eb420bba09d91949902bf5551d84aa432ec4",
   "target": "urirun_connector_planfile/generated/planfile-routes.projection.json",
