@@ -208,4 +208,52 @@ CONTRACTS: dict[str, Contract] = {
             "grant_receipt": "str",
         },
     ),
+
+    "proc://planfile/proposal/read-bindings": _c(
+        {
+            "uri": "const:proc://planfile/proposal/read-bindings",
+            "effect": "const:read",
+            "risk_tier": "const:low",
+            "scope": "str",
+            "availability": "str",
+            "complete": "bool",
+            "revision": "str",
+            "base": "obj",
+            "local": "obj",
+            "incoming": "obj",
+            "bindings": "obj",
+            "authority": "const:false",
+            "auto_import": "const:false",
+            "validator_authority": "obj",
+        },
+        inp={
+            "project": "?str",
+            "scope": "str",
+            "incoming_proposals_json": "?str",
+            "revision": "?str",
+        },
+    ),
+
+    "proc://planfile/proposal/reconcile": _c(
+        {
+            "uri": "const:proc://planfile/proposal/reconcile",
+            "effect": "const:read",
+            "risk_tier": "const:low",
+            "availability": "str",
+            "report": "obj",
+            "incremental": "list",
+            "authority": "const:false",
+            "auto_import": "const:false",
+            "validator_authority": "obj",
+        },
+        inp={
+            "project": "?str",
+            "scope": "?str",
+            "incoming_proposals_json": "?str",
+            "revision": "?str",
+            "base_snapshot_json": "?str",
+            "local_snapshot_json": "?str",
+            "incoming_snapshot_json": "?str",
+        },
+    ),
 }

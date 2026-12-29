@@ -2,7 +2,7 @@
   "authority": "catalog_only_no_execution_grant",
   "entries": [
     {
-      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "content_sha256": "sha256:2e96aab0ac62ab7453cde1928d7bf7d67ebd6211cd55b47020eb4325c16224fa",
       "effects": [
         "write"
       ],
@@ -14,7 +14,7 @@
       "uri": "planfile://host/dsl/command/run"
     },
     {
-      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "content_sha256": "sha256:2e96aab0ac62ab7453cde1928d7bf7d67ebd6211cd55b47020eb4325c16224fa",
       "effects": [
         "read"
       ],
@@ -26,7 +26,31 @@
       "uri": "proc://planfile/config/bind-github"
     },
     {
-      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "content_sha256": "sha256:2e96aab0ac62ab7453cde1928d7bf7d67ebd6211cd55b47020eb4325c16224fa",
+      "effects": [
+        "read"
+      ],
+      "id": "proc://planfile/proposal/read-bindings",
+      "scheme": "proc",
+      "source_id": "PLANFILE_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_planfile/connector.manifest.json",
+      "uri": "proc://planfile/proposal/read-bindings"
+    },
+    {
+      "content_sha256": "sha256:2e96aab0ac62ab7453cde1928d7bf7d67ebd6211cd55b47020eb4325c16224fa",
+      "effects": [
+        "read"
+      ],
+      "id": "proc://planfile/proposal/reconcile",
+      "scheme": "proc",
+      "source_id": "PLANFILE_ROUTES",
+      "source_kind": "connector",
+      "source_path": "urirun_connector_planfile/connector.manifest.json",
+      "uri": "proc://planfile/proposal/reconcile"
+    },
+    {
+      "content_sha256": "sha256:2e96aab0ac62ab7453cde1928d7bf7d67ebd6211cd55b47020eb4325c16224fa",
       "effects": [
         "read"
       ],
@@ -38,7 +62,7 @@
       "uri": "proc://planfile/sync/retry"
     },
     {
-      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "content_sha256": "sha256:2e96aab0ac62ab7453cde1928d7bf7d67ebd6211cd55b47020eb4325c16224fa",
       "effects": [
         "read"
       ],
@@ -50,7 +74,7 @@
       "uri": "proc://planfile/sync/status"
     },
     {
-      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "content_sha256": "sha256:2e96aab0ac62ab7453cde1928d7bf7d67ebd6211cd55b47020eb4325c16224fa",
       "effects": [
         "read"
       ],
@@ -62,7 +86,7 @@
       "uri": "proc://planfile/ticket/create-and-verify"
     },
     {
-      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "content_sha256": "sha256:2e96aab0ac62ab7453cde1928d7bf7d67ebd6211cd55b47020eb4325c16224fa",
       "effects": [
         "read"
       ],
@@ -74,7 +98,7 @@
       "uri": "task://host/doctor/query/report"
     },
     {
-      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "content_sha256": "sha256:2e96aab0ac62ab7453cde1928d7bf7d67ebd6211cd55b47020eb4325c16224fa",
       "effects": [
         "write"
       ],
@@ -86,7 +110,7 @@
       "uri": "task://host/ticket/command/archive"
     },
     {
-      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "content_sha256": "sha256:2e96aab0ac62ab7453cde1928d7bf7d67ebd6211cd55b47020eb4325c16224fa",
       "effects": [
         "write"
       ],
@@ -98,7 +122,7 @@
       "uri": "task://host/ticket/command/block"
     },
     {
-      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "content_sha256": "sha256:2e96aab0ac62ab7453cde1928d7bf7d67ebd6211cd55b47020eb4325c16224fa",
       "effects": [
         "write"
       ],
@@ -110,7 +134,7 @@
       "uri": "task://host/ticket/command/complete"
     },
     {
-      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "content_sha256": "sha256:2e96aab0ac62ab7453cde1928d7bf7d67ebd6211cd55b47020eb4325c16224fa",
       "effects": [
         "write"
       ],
@@ -122,7 +146,7 @@
       "uri": "task://host/ticket/command/create"
     },
     {
-      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "content_sha256": "sha256:2e96aab0ac62ab7453cde1928d7bf7d67ebd6211cd55b47020eb4325c16224fa",
       "effects": [
         "write"
       ],
@@ -134,7 +158,7 @@
       "uri": "task://host/ticket/command/fail"
     },
     {
-      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "content_sha256": "sha256:2e96aab0ac62ab7453cde1928d7bf7d67ebd6211cd55b47020eb4325c16224fa",
       "effects": [
         "write"
       ],
@@ -146,7 +170,7 @@
       "uri": "task://host/ticket/command/ready"
     },
     {
-      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "content_sha256": "sha256:2e96aab0ac62ab7453cde1928d7bf7d67ebd6211cd55b47020eb4325c16224fa",
       "effects": [
         "write"
       ],
@@ -158,7 +182,7 @@
       "uri": "task://host/ticket/command/respond"
     },
     {
-      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "content_sha256": "sha256:2e96aab0ac62ab7453cde1928d7bf7d67ebd6211cd55b47020eb4325c16224fa",
       "effects": [
         "write"
       ],
@@ -170,7 +194,7 @@
       "uri": "task://host/ticket/command/start"
     },
     {
-      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "content_sha256": "sha256:2e96aab0ac62ab7453cde1928d7bf7d67ebd6211cd55b47020eb4325c16224fa",
       "effects": [
         "read"
       ],
@@ -182,7 +206,7 @@
       "uri": "task://host/ticket/query/history-links"
     },
     {
-      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "content_sha256": "sha256:2e96aab0ac62ab7453cde1928d7bf7d67ebd6211cd55b47020eb4325c16224fa",
       "effects": [
         "read"
       ],
@@ -194,7 +218,7 @@
       "uri": "task://host/ticket/query/next"
     },
     {
-      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "content_sha256": "sha256:2e96aab0ac62ab7453cde1928d7bf7d67ebd6211cd55b47020eb4325c16224fa",
       "effects": [
         "read"
       ],
@@ -206,7 +230,7 @@
       "uri": "task://host/ticket/query/show"
     },
     {
-      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "content_sha256": "sha256:2e96aab0ac62ab7453cde1928d7bf7d67ebd6211cd55b47020eb4325c16224fa",
       "effects": [
         "read"
       ],
@@ -218,7 +242,7 @@
       "uri": "task://host/ticket/query/urls"
     },
     {
-      "content_sha256": "sha256:04f2bff768afa7ac342f139f15961cb4af309e7a409b0ed6d807a50898e80d80",
+      "content_sha256": "sha256:2e96aab0ac62ab7453cde1928d7bf7d67ebd6211cd55b47020eb4325c16224fa",
       "effects": [
         "read"
       ],
@@ -230,7 +254,7 @@
       "uri": "task://host/tickets/query/list"
     }
   ],
-  "entry_count": 19,
+  "entry_count": 21,
   "generated_by": "wellmanifest-registry/0.1.0",
   "grants_execution_authority": false,
   "projection_id": "PLANFILE_ROUTES_V1",

@@ -617,6 +617,171 @@ def sync_retry(
 
 # --- authoring surface: bindings / manifest / CLI --------------------------
 
+
+def _read_git_head(project_dir: Path) -> str:
+    if not project_dir.exists():
+        return "UNKNOWN"
+    rc, out = _hops._run_git(project_dir, "rev-parse", "HEAD")
+    return out if rc == 0 and len(out) == 40 else "UNKNOWN"
+
+
+def _parse_json_arg(raw: str, label: str) -> Any:
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"{label} must be valid JSON: {exc}") from exc
+
+
+@conn.handler(
+    "proc://planfile/proposal/read-bindings",
+    isolated=True,
+    meta={
+        "label": "Read cross-sprint Planfile proposal bindings (read-only)",
+        "effect": "read",
+        "risk_tier": "low",
+        "phase": "diagnostic",
+        "requires_grant": False,
+    },
+)
+def proposal_bindings(
+    project: str = ".",
+    scope: str = "",
+    incoming_proposals_json: str = "[]",
+    revision: str = "",
+) -> dict[str, Any]:
+    """Read cross-sprint Planfile ticket bindings without mutations or index rebuilds."""
+    clean_scope = (scope or "").strip()
+    if not clean_scope:
+        return urirun.fail("scope is required", connector=CONNECTOR_ID)
+    try:
+        from planfile.proposal_reconcile import read_local_proposal_bindings
+
+        incoming = _parse_json_arg(incoming_proposals_json, "incoming_proposals_json")
+        if not isinstance(incoming, list):
+            raise TypeError("incoming_proposals_json must be a JSON list")
+        root = Path(project).expanduser().resolve()
+        resolved_rev = revision.strip() if (revision or "").strip() else _read_git_head(root)
+        res = read_local_proposal_bindings(
+            root,
+            incoming,
+            scope=clean_scope,
+            revision=resolved_rev,
+        )
+    except (ValueError, TypeError, OSError) as exc:
+        return urirun.fail(str(exc), connector=CONNECTOR_ID)
+
+    return {
+        "ok": True,
+        "connector": CONNECTOR_ID,
+        "project": str(root),
+        "uri": "proc://planfile/proposal/read-bindings",
+        "effect": "read",
+        "risk_tier": "low",
+        "scope": res["scope"],
+        "availability": res["availability"],
+        "complete": res["complete"],
+        "revision": res["revision"],
+        "base": res["base"],
+        "local": res["local"],
+        "incoming": res["incoming"],
+        "bindings": res["bindings"],
+        "authority": False,
+        "auto_import": False,
+        "validator_authority": _hops.VALIDATOR_AUTHORITY,
+    }
+
+
+@conn.handler(
+    "proc://planfile/proposal/reconcile",
+    isolated=True,
+    meta={
+        "label": "Compare BASE-LOCAL-INCOMING TicketProposalV1 snapshots (read-only)",
+        "effect": "read",
+        "risk_tier": "low",
+        "phase": "diagnostic",
+        "requires_grant": False,
+    },
+)
+def proposal_reconcile(
+    project: str = ".",
+    scope: str = "",
+    incoming_proposals_json: str = "",
+    revision: str = "",
+    base_snapshot_json: str = "",
+    local_snapshot_json: str = "",
+    incoming_snapshot_json: str = "",
+) -> dict[str, Any]:
+    """Compare BASE, LOCAL, and INCOMING TicketProposalV1 snapshots (strictly read-only)."""
+    snapshot_mode = any((base_snapshot_json, local_snapshot_json, incoming_snapshot_json))
+    project_mode = bool((incoming_proposals_json or "").strip())
+    if snapshot_mode and project_mode:
+        return urirun.fail(
+            "Provide either snapshot JSON arguments or incoming_proposals_json, not both",
+            connector=CONNECTOR_ID,
+        )
+    if not snapshot_mode and not project_mode:
+        return urirun.fail(
+            "Provide base/local/incoming snapshot JSON arguments or incoming_proposals_json with scope",
+            connector=CONNECTOR_ID,
+        )
+
+    try:
+        from planfile.proposal_reconcile import (
+            compare_snapshots,
+            incremental_index,
+            read_local_proposal_bindings,
+        )
+
+        root = Path(project).expanduser().resolve()
+        if snapshot_mode:
+            if not (base_snapshot_json and local_snapshot_json and incoming_snapshot_json):
+                raise ValueError(
+                    "Snapshot mode requires base_snapshot_json, local_snapshot_json, and incoming_snapshot_json"
+                )
+            base_snap = _parse_json_arg(base_snapshot_json, "base_snapshot_json")
+            local_snap = _parse_json_arg(local_snapshot_json, "local_snapshot_json")
+            incoming_snap = _parse_json_arg(incoming_snapshot_json, "incoming_snapshot_json")
+            availability = "SNAPSHOT_INPUT"
+        else:
+            clean_scope = (scope or "").strip()
+            if not clean_scope:
+                raise ValueError("scope is required with incoming_proposals_json")
+            incoming = _parse_json_arg(incoming_proposals_json, "incoming_proposals_json")
+            if not isinstance(incoming, list):
+                raise TypeError("incoming_proposals_json must be a JSON list")
+            resolved_rev = revision.strip() if (revision or "").strip() else _read_git_head(root)
+            readback = read_local_proposal_bindings(
+                root,
+                incoming,
+                scope=clean_scope,
+                revision=resolved_rev,
+            )
+            base_snap = readback["base"]
+            local_snap = readback["local"]
+            incoming_snap = readback["incoming"]
+            availability = readback["availability"]
+
+        report = compare_snapshots(base_snap, local_snap, incoming_snap)
+        delta = incremental_index(base_snap, incoming_snap)
+    except (ValueError, TypeError, OSError) as exc:
+        return urirun.fail(str(exc), connector=CONNECTOR_ID)
+
+    return {
+        "ok": True,
+        "connector": CONNECTOR_ID,
+        "project": str(root),
+        "uri": "proc://planfile/proposal/reconcile",
+        "effect": "read",
+        "risk_tier": "low",
+        "availability": availability,
+        "report": report,
+        "incremental": delta,
+        "authority": False,
+        "auto_import": False,
+        "validator_authority": _hops.VALIDATOR_AUTHORITY,
+    }
+
+
 def urirun_bindings() -> dict[str, Any]:
     """Serializable v2 bindings for this connector (entry point: urirun.bindings)."""
     return conn.bindings()

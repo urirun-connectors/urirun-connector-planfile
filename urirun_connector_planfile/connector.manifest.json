@@ -40,6 +40,8 @@
   "routes": [
     "planfile://host/dsl/command/run",
     "proc://planfile/config/bind-github",
+    "proc://planfile/proposal/read-bindings",
+    "proc://planfile/proposal/reconcile",
     "proc://planfile/sync/retry",
     "proc://planfile/sync/status",
     "proc://planfile/ticket/create-and-verify",

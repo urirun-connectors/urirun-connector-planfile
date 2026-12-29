@@ -1,7 +1,9 @@
 # wellmanifest.registry/toon@1 projection=PLANFILE_ROUTES_V1 schema=wellmanifest.registry/connectors/v1
-entries[19]{id,uri,source_kind,effects}:
+entries[21]{id,uri,source_kind,effects}:
   planfile://host/dsl/command/run,planfile://host/dsl/command/run,connector,write
   proc://planfile/config/bind-github,proc://planfile/config/bind-github,connector,read
+  proc://planfile/proposal/read-bindings,proc://planfile/proposal/read-bindings,connector,read
+  proc://planfile/proposal/reconcile,proc://planfile/proposal/reconcile,connector,read
   proc://planfile/sync/retry,proc://planfile/sync/retry,connector,read
   proc://planfile/sync/status,proc://planfile/sync/status,connector,read
   proc://planfile/ticket/create-and-verify,proc://planfile/ticket/create-and-verify,connector,read
